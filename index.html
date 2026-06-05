@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SignOut List">
+<meta name="theme-color" content="#0d9488">
+<title>SignOut List</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230d9488'/%3E%3Ctext x='90' y='118' font-size='90' font-family='-apple-system,Helvetica' font-weight='700' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.wrap { max-width: 640px; margin: 0 auto; padding: 16px 14px 48px; }
+h1 { font-size: 22px; font-weight: 700; margin: 0; letter-spacing: -0.3px; }
+h1 span { color: #0d9488; }
+.sub { font-size: 13px; color: #64748b; margin: 2px 0 0; }
+.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-top: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+label { font-size: 12px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: .4px; display: block; margin-bottom: 6px; }
+textarea { width: 100%; min-height: 132px; padding: 12px; font-size: 16px; font-family: ui-monospace, Menlo, monospace; border: 1px solid #cbd5e1; border-radius: 10px; resize: vertical; line-height: 1.5; }
+.numrow { display: flex; gap: 10px; margin-top: 14px; }
+.numrow > div { flex: 1; }
+.num { width: 100%; padding: 12px 10px; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 10px; text-align: center; }
+input, textarea { -webkit-appearance: none; appearance: none; }
+.hint { font-size: 12px; color: #94a3b8; margin: 8px 2px 0; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+button { flex: 1 1 auto; padding: 13px 14px; font-size: 15px; font-weight: 600; border-radius: 10px; border: none; cursor: pointer; min-width: 110px; }
+.primary { background: #0d9488; color: #fff; }
+.ghost { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+.scan { width: 100%; padding: 13px 14px; font-size: 15px; font-weight: 600; border-radius: 10px; border: 1.5px dashed #94a3b8; background: #f8fafc; color: #0f766e; }
+.err { margin-top: 14px; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; border-radius: 10px; padding: 11px 13px; font-size: 14px; font-weight: 500; }
+.info { margin-top: 14px; background: #ecfeff; border: 1px solid #a5f3fc; color: #0e7490; border-radius: 10px; padding: 11px 13px; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 14px; }
+th { text-align: left; padding: 9px 8px; border-bottom: 2px solid #e2e8f0; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: #64748b; }
+td { padding: 9px 8px; border-bottom: 1px solid #f1f5f9; }
+.n { text-align: center; font-variant-numeric: tabular-nums; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.badge { padding: 6px 11px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.ok { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+.bad { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+.logtoggle { background: none; border: none; color: #0d9488; font-size: 14px; font-weight: 600; padding: 0; margin-top: 14px; }
+.logbox { margin-top: 10px; background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 12px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-x: auto; }
+.keywrap { margin-top: 10px; }
+.keywrap input { width: 100%; padding: 11px 10px; font-size: 15px; border: 1px solid #cbd5e1; border-radius: 10px; }
+details { margin-top: 10px; }
+summary { font-size: 13px; color: #64748b; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>SignOut <span>List</span></h1>
+<p class="sub">Equitable patient distribution · bottom-up leveling</p>
+
+<div class="card">
+<button class="scan" id="scanBtn">📷 Scan / upload list image</button>
+<input type="file" id="file" accept="image/*" capture="environment" style="display:none">
+<details>
+<summary>Image scan setup (optional)</summary>
+<div class="keywrap">
+<input id="apiKey" type="password" placeholder="Anthropic API key (sk-ant-…)">
+<p class="hint">Stored only in this tab's memory. Needed only for image scan.</p>
+</div>
+</details>
+<div id="scanMsg"></div>
+
+<div style="margin-top:16px">
+<label>Doctors (one per line: INITIALS COUNT)</label>
+<textarea id="docs" placeholder="JT 9&#10;SG 15&#10;MA 19"></textarea>
+</div>
+
+<div class="numrow">
+<div><label>Seen</label><input class="num" id="seen" inputmode="numeric" placeholder="0"></div>
+<div><label>Unseen</label><input class="num" id="unseen" inputmode="numeric" placeholder="0"></div>
+<div><label>General</label><input class="num" id="general" inputmode="numeric" placeholder="0"></div>
+</div>
+<p class="hint">Use Seen + Unseen together, or General alone — never mix.</p>
+
+<div class="btnrow">
+<button class="primary" id="run">Distribute</button>
+<button class="ghost" id="example">Load Example</button>
+<button class="ghost" id="reset">Reset</button>
+</div>
+<div id="err"></div>
+</div>
+
+<div id="results"></div>
+</div>
+
+<script>
+"use strict";
+var EXAMPLE = "SG 15\nHM 21\nMA 19\nMC 16\nDS 22\nJT 9\nMK 21\nKR 21\nAA 14\nHB 17";
+var lastResult = null, showLog = false;
+var $ = function (id) { return document.getElementById(id); };
+
+function parseDoctors(text) {
+var lines = text.split("\n").map(function (l) { return l.trim(); }).filter(function (l) { return l.length; });
+var docs = [], seen = {};
+lines.forEach(function (line) {
+var parts = line.split(/\s+/);
+if (parts.length !== 2) throw new Error('Malformed line: "' + line + '" — need INITIALS COUNT (e.g. JT 9)');
+var init = parts[0], countStr = parts[1];
+if (!/^[A-Za-z]+$/.test(init)) throw new Error('Invalid initials: "' + init + '"');
+if (!/^-?\d+$/.test(countStr)) throw new Error('Count must be a whole number: "' + line + '"');
+var count = parseInt(countStr, 10);
+if (count < 0) throw new Error('Negative count not allowed: "' + line + '"');
+var key = init.toUpperCase();
+if (seen[key]) throw new Error('Duplicate initials: "' + init + '"');
+seen[key] = true;
+docs.push({ initials: key, current: count });
+});
+return docs;
+}
+
+function parseField(val, name) {
+if (val == null) return 0;
+var t = String(val).trim();
+if (t === "") return 0;
+if (!/^\d+$/.test(t)) throw new Error(name + " must be a non-negative whole number");
+return parseInt(t, 10);
+}
+
+function distributeGeneral(docs, total) {
+var d = docs.map(function (x) { return { initials: x.initials, current: x.current, total: x.current, aSeen: 0, aUnseen: 0, aGen: 0, newCount: 0 }; });
+for (var i = 0; i < total; i++) {
+d.sort(function (a, b) { return a.total - b.total || a.newCount - b.newCount; });
+d[0].aGen++; d[0].total++; d[0].newCount++;
+}
+return d;
+}
+
+function distributeSeenUnseen(docs, totalSeen, totalUnseen) {
+var n = docs.length;
+var maxUnseen = totalUnseen > 0 ? Math.ceil(totalUnseen / n) : 0;
+var d = docs.map(function (x) { return { initials: x.initials, current: x.current, total: x.current, aSeen: 0, aUnseen: 0, aGen: 0, newCount: 0 }; });
+var remS = totalSeen, remU = totalUnseen, guard = 0;
+while (remS + remU > 0 && guard < 100000) {
+guard++;
+var sorted = d.slice().sort(function (a, b) { return a.total - b.total || a.newCount - b.newCount; });
+var assigned = false;
+for (var i = 0; i < sorted.length; i++) {
+var doc = sorted[i];
+var canU = remU > 0 && doc.aUnseen < maxUnseen;
+var canS = remS > 0;
+if (!canU && !canS) continue;
+var give;
+if (canU && canS) give = doc.aUnseen <= doc.aSeen ? "u" : "s";
+else if (canU) give = "u";
+else give = "s";
+if (give === "u") { doc.aUnseen++; doc.total++; doc.newCount++; remU--; }
+else { doc.aSeen++; doc.total++; doc.newCount++; remS--; }
+assigned = true;
+break;
+}
+if (!assigned) break;
+}
+return d;
+}
+
+function run() {
+$("err").innerHTML = ""; $("scanMsg").innerHTML = "";
+try {
+var docs = parseDoctors($("docs").value);
+if (!docs.length) throw new Error("Enter at least one doctor (e.g. JT 9)");
+var sv = parseField($("seen").value, "Seen");
+var uv = parseField($("unseen").value, "Unseen");
+var gv = parseField($("general").value, "General");
+var usingSU = sv > 0 || uv > 0, usingG = gv > 0;
+if (usingSU && usingG) throw new Error("Cannot mix General with Seen/Unseen — use one or the other");
+if (sv + uv + gv === 0) throw new Error("Enter at least one patient to assign");
+if (usingG) lastResult = { mode: "general", docs: distributeGeneral(docs, gv), req: { s: 0, u: 0, g: gv } };
+else lastResult = { mode: "su", docs: distributeSeenUnseen(docs, sv, uv), req: { s: sv, u: uv, g: 0 } };
+renderResult();
+} catch (e) {
+$("err").innerHTML = '<div class="err">⚠️ ' + e.message + "</div>";
+lastResult = null; $("results").innerHTML = "";
+}
+}
+
+function logLine(d) {
+if (lastResult.mode === "general") return d.initials + " " + d.current + " + (" + d.aGen + " general) = " + d.total;
+return d.initials + " " + d.current + " + (" + d.aSeen + " seen) + (" + d.aUnseen + " unseen) = " + d.total;
+}
+
+function renderResult() {
+var r = lastResult;
+if (!r) { $("results").innerHTML = ""; return; }
+var sorted = r.docs.slice().sort(function (a, b) { return a.current - b.current || a.total - b.total; });
+var aS = 0, aU = 0, aG = 0;
+r.docs.forEach(function (d) { aS += d.aSeen; aU += d.aUnseen; aG += d.aGen; });
+var su = r.mode === "su";
+var head = su
+? "<th>Doctor</th><th class='n'>Current</th><th class='n'>+Seen</th><th class='n'>+Unseen</th><th class='n'>Final</th>"
+: "<th>Doctor</th><th class='n'>Current</th><th class='n'>+General</th><th class='n'>Final</th>";
+var rows = sorted.map(function (d) {
+if (su) {
+return "<tr><td style='font-weight:600'>" + d.initials + "</td><td class='n'>" + d.current + "</td>" +
+"<td class='n' style='color:" + (d.aSeen ? "#0f172a" : "#cbd5e1") + "'>" + (d.aSeen ? "+" + d.aSeen : "—") + "</td>" +
+"<td class='n' style='color:" + (d.aUnseen ? "#b45309" : "#cbd5e1") + "'>" + (d.aUnseen ? "+" + d.aUnseen : "—") + "</td>" +
+"<td class='n' style='font-weight:700'>" + d.total + "</td></tr>";
+}
+return "<tr><td style='font-weight:600'>" + d.initials + "</td><td class='n'>" + d.current + "</td>" +
+"<td class='n' style='color:" + (d.aGen ? "#0f172a" : "#cbd5e1") + "'>" + (d.aGen ? "+" + d.aGen : "—") + "</td>" +
+"<td class='n' style='font-weight:700'>" + d.total + "</td></tr>";
+}).join("");
+
+var badges = su
+? badge("Seen", aS, r.req.s) + badge("Unseen", aU, r.req.u)
+: badge("General", aG, r.req.g);
+
+var log = showLog ? '<div class="logbox">' + sorted.map(logLine).join("\n") + "</div>" : "";
+
+$("results").innerHTML =
+'<div class="card"><table><thead><tr>' + head + "</tr></thead><tbody>" + rows + "</tbody></table>" +
+'<div class="badges">' + badges + "</div>" +
+'<button class="logtoggle" id="logBtn">' + (showLog ? "▾ Hide assignment log" : "▸ Show assignment log") + "</button>" +
+log + "</div>";
+$("logBtn").addEventListener("click", function () { showLog = !showLog; renderResult(); });
+}
+
+function badge(name, got, req) {
+var ok = got === req;
+return '<span class="badge ' + (ok ? "ok" : "bad") + '">' + name + " " + got + "/" + req + " " + (ok ? "✓" : "✗") + "</span>";
+}
+
+function loadExample() {
+$("docs").value = EXAMPLE; $("seen").value = "12"; $("unseen").value = "13"; $("general").value = "";
+lastResult = null; $("err").innerHTML = ""; $("scanMsg").innerHTML = ""; $("results").innerHTML = "";
+}
+
+function reset() {
+$("docs").value = ""; $("seen").value = ""; $("unseen").value = ""; $("general").value = "";
+lastResult = null; showLog = false; $("err").innerHTML = ""; $("scanMsg").innerHTML = ""; $("results").innerHTML = "";
+}
+
+function handleImage(e) {
+var file = e.target.files[0];
+if (!file) return;
+var key = $("apiKey").value.trim();
+if (!key) {
+$("scanMsg").innerHTML = '<div class="err">Add your Anthropic API key under "Image scan setup" first.</div>';
+e.target.value = ""; return;
+}
+$("err").innerHTML = "";
+$("scanMsg").innerHTML = '<div class="info">Scanning image…</div>';
+var reader = new FileReader();
+reader.onload = function () {
+var base64 = reader.result.split(",")[1];
+var mediaType = file.type || "image/jpeg";
+var prompt = 'You are reading a hospitalist patient sign-out list (handwritten or printed). Extract:\n' +
+"1. The doctor list: each doctor's initials and current patient count.\n" +
+'2. Patient counts to assign. If you see labels like "seen", "unseen", or "general", map accordingly. If numbers are unlabeled, put the value in "general".\n' +
+'Return ONLY a JSON object, no markdown, no backticks, no preamble, exactly this shape:\n' +
+'{"doctors":[{"initials":"JT","count":9}],"seen":0,"unseen":0,"general":0}';
+fetch("https://api.anthropic.com/v1/messages", {
+method: "POST",
+headers: {
+"Content-Type": "application/json",
+"x-api-key": key,
+"anthropic-version": "2023-06-01",
+"anthropic-dangerous-direct-browser-access": "true"
+},
+body: JSON.stringify({
+model: "claude-sonnet-4-20250514",
+max_tokens: 1000,
+messages: [{ role: "user", content: [
+{ type: "image", source: { type: "base64", media_type: mediaType, data: base64 } },
+{ type: "text", text: prompt }
+] }]
+})
+}).then(function (res) { return res.json(); }).then(function (data) {
+var text = (data.content || []).filter(function (i) { return i.type === "text"; }).map(function (i) { return i.text; }).join("\n");
+var clean = text.replace(/```json|```/g, "").trim();
+var parsed = JSON.parse(clean);
+if (!parsed.doctors || !parsed.doctors.length) throw new Error("No doctor list detected");
+$("docs").value = parsed.doctors.map(function (d) { return String(d.initials).toUpperCase() + " " + d.count; }).join("\n");
+$("seen").value = parsed.seen ? String(parsed.seen) : "";
+$("unseen").value = parsed.unseen ? String(parsed.unseen) : "";
+$("general").value = parsed.general ? String(parsed.general) : "";
+lastResult = null; $("results").innerHTML = "";
+var tags = [];
+if (parsed.seen) tags.push(parsed.seen + " seen");
+if (parsed.unseen) tags.push(parsed.unseen + " unseen");
+if (parsed.general) tags.push(parsed.general + " general");
+$("scanMsg").innerHTML = '<div class="info">Extracted ' + parsed.doctors.length + " doctors" +
+(tags.length ? " · " + tags.join(", ") : "") + ". Review the fields, then tap Distribute.</div>";
+}).catch(function (err) {
+$("scanMsg").innerHTML = '<div class="err">Image scan failed: ' + (err.message || err) + "</div>";
+});
+};
+reader.onerror = function () { $("scanMsg").innerHTML = '<div class="err">Could not read image</div>'; };
+reader.readAsDataURL(file);
+e.target.value = "";
+}
+
+$("run").addEventListener("click", run);
+$("example").addEventListener("click", loadExample);
+$("reset").addEventListener("click", reset);
+$("scanBtn").addEventListener("click", function () { $("file").click(); });
+$("file").addEventListener("change", handleImage);
+</script>
+</body>
+</html>
